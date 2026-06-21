@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+scikit-learn
+pandas
+numpy
+spacy
+sentence-transformers
+python-multipart
+python-dotenv
+openai
+sqlalchemy

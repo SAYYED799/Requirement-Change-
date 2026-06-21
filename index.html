@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Requirements Change Analysis V6</title>
+    <meta name="description" content="AI-powered SRS document change analysis system. Detect risk, cost, and time impacts from requirement changes.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css?v=5">
+    <!-- html2pdf for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+
+    <!-- ================================================================
+         MAIN APP LAYOUT — Loads directly, no login required
+    ================================================================ -->
+    <div id="app-container">
+
+        <!-- ── Sidebar ── -->
+        <aside class="sidebar">
+            <div class="logo-box">
+                <h2>AI Requirements</h2>
+                <span>Change Analysis V6</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#dashboard-section" class="nav-item active" data-target="dashboard">
+                    <span class="icon">🏘</span> Dashboard
+                </a>
+                <a href="#upload-section" class="nav-item" data-target="upload">
+                    <span class="icon">📤</span> Upload & Analyze
+                </a>
+                <a href="#results-section" class="nav-item" data-target="results">
+                    <span class="icon">📊</span> Analysis Results
+                </a>
+                <a href="#history-section" class="nav-item" data-target="history">
+                    <span class="icon">🕒</span> Analysis History
+                </a>
+                <a href="#reports-section" class="nav-item" data-target="reports">
+                    <span class="icon">📄</span> Download Reports
+                </a>
+            </nav>
+            <!-- Backend Status Indicator -->
+            <div class="sidebar-footer">
+                <div class="status-indicator" id="backendStatus">
+                    <span class="status-dot" id="statusDot"></span>
+                    <span id="statusText">Checking API...</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ── Main Scrollable Content ── -->
+        <main class="main-content">
+
+            <!-- Top Navbar -->
+            <div class="top-navbar">
+                <div class="breadcrumbs">
+                    <span>🏠 Home</span>
+                    <span class="separator">›</span>
+                    <span class="current-bread" id="currentBread">Dashboard</span>
+                </div>
+                <div class="navbar-right">
+                    <span class="version-badge">⚡ V6.0 Enhanced</span>
+                </div>
+            </div>
+
+            <!-- All sections stacked — scroll through them all OR jump via sidebar -->
+            <div class="content-wrapper" id="scrollContainer">
+
+                <!-- ══════════════════════════════════════
+                     SECTION 1: DASHBOARD
+                ══════════════════════════════════════ -->
+                <section id="dashboard-section" class="page-section">
+                    <div class="section-header">
+                        <h2>🏘 Dashboard</h2>
+                        <p class="section-sub">AI-powered requirement change detection at a glance</p>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="stats-row" id="dashboardStats">
+                        <div class="stat-card">
+                            <div class="stat-icon">📁</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="totalAnalyses">—</div>
+                                <div class="stat-label">Total Analyses</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🔴</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="highRiskCount">—</div>
+                                <div class="stat-label">High Risk Projects</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">✅</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="lowRiskCount">—</div>
+                                <div class="stat-label">Low Risk Projects</div>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⏱</div>
+                            <div class="stat-info">
+                                <div class="stat-value" id="avgDelay">—</div>
+                                <div class="stat-label">Avg Delay (days)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feature Cards -->
+                    <div class="feature-cards">
+                        <div class="feature-card" onclick="scrollToSection('upload-section')">
+                            <div class="fc-icon">🤖</div>
+                            <h3>AI-Powered Analysis</h3>
+                            <p>Upload two SRS documents — our ML pipeline detects every added, deleted, and modified requirement automatically.</p>
+                            <span class="fc-cta">Start Analysis →</span>
+                        </div>
+                        <div class="feature-card" onclick="scrollToSection('results-section')">
+                            <div class="fc-icon">📊</div>
+                            <h3>Impact Metrics</h3>
+                            <p>Get real-time risk level, volatility score, time delay, and cost impact predictions for each change set.</p>
+                            <span class="fc-cta">View Results →</span>
+                        </div>
+                        <div class="feature-card" onclick="scrollToSection('history-section')">
+                            <div class="fc-icon">🕒</div>
+                            <h3>Full History</h3>
+                            <p>Every analysis is saved. Browse past results, compare risk trends, and re-open any previous report.</p>
+                            <span class="fc-cta">View History →</span>
+                        </div>
+                        <div class="feature-card" onclick="scrollToSection('reports-section')">
+                            <div class="fc-icon">📄</div>
+                            <h3>PDF Reports</h3>
+                            <p>Download a professional, stakeholder-ready PDF report for any completed analysis in one click.</p>
+                            <span class="fc-cta">Download Reports →</span>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="card mt-6">
+                        <div class="card-head">
+                            <h3>🕒 Recent Analyses</h3>
+                            <button class="btn-outline btn-sm" onclick="loadDashboardStats()">🔄 Refresh</button>
+                        </div>
+                        <div id="recentActivityList">
+                            <p class="text-center text-muted py-4">Loading recent activity...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ══════════════════════════════════════
+                     SECTION 2: UPLOAD & ANALYZE
+                ══════════════════════════════════════ -->
+                <section id="upload-section" class="page-section">
+                    <div class="section-header">
+                        <h2>📤 Upload & Analyze</h2>
+                        <p class="section-sub">Compare two SRS documents to detect requirement changes</p>
+                    </div>
+
+                    <div class="card upload-card">
+                        <form id="uploadForm">
+                            <div class="form-row-2">
+                                <div class="form-group">
+                                    <label>📋 Project Name <span class="required">*</span></label>
+                                    <input type="text" id="projectName" placeholder="e.g. ERP System v2.1" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>📦 Module Name</label>
+                                    <input type="text" id="moduleName" value="Core Logic" placeholder="e.g. Authentication">
+                                </div>
+                            </div>
+                            <div class="form-row-3 mt-4">
+                                <div class="form-group">
+                                    <label>🎯 Complexity (1–10)</label>
+                                    <input type="number" id="complexity" value="5" min="1" max="10">
+                                </div>
+                                <div class="form-group">
+                                    <label>👥 Team Size</label>
+                                    <input type="number" id="teamSize" value="5" min="1">
+                                </div>
+                                <div class="form-group">
+                                    <label>🏃 Sprint Velocity</label>
+                                    <input type="number" id="sprintVelocity" value="40" min="1">
+                                </div>
+                            </div>
+
+                            <div class="dropzone-container mt-6">
+                                <div class="dropzone" id="dropzonePrev" onclick="document.getElementById('oldDoc').click()">
+                                    <div class="icon-large">📂</div>
+                                    <h3>Previous Version</h3>
+                                    <p>The older SRS document</p>
+                                    <div class="btn-primary btn-sm mt-3">Choose File</div>
+                                    <input type="file" id="oldDoc" accept=".txt,.docx,.pdf" class="hidden-input" onchange="updateFileName('oldDoc','oldDocName')">
+                                    <div class="file-name" id="oldDocName"></div>
+                                </div>
+                                <div class="vs-divider">VS</div>
+                                <div class="dropzone" id="dropzoneNew" onclick="document.getElementById('newDoc').click()">
+                                    <div class="icon-large">📄</div>
+                                    <h3>Current Version</h3>
+                                    <p>The updated SRS document</p>
+                                    <div class="btn-primary btn-sm mt-3">Choose File</div>
+                                    <input type="file" id="newDoc" accept=".txt,.docx,.pdf" class="hidden-input" onchange="updateFileName('newDoc','newDocName')">
+                                    <div class="file-name" id="newDocName"></div>
+                                </div>
+                            </div>
+
+                            <div class="text-center mt-6">
+                                <button type="submit" id="analyzeBtn" class="btn-primary lg">🔍 Analyze Changes</button>
+                            </div>
+                        </form>
+
+                        <!-- Loader -->
+                        <div id="loadingIndicator" class="hidden mt-6 text-center">
+                            <div class="spinner"></div>
+                            <p class="mt-2 text-primary">🤖 AI is analyzing documents...</p>
+                            <p class="text-muted" style="font-size:0.85rem">This may take 10–30 seconds</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ══════════════════════════════════════
+                     SECTION 3: ANALYSIS RESULTS
+                ══════════════════════════════════════ -->
+                <section id="results-section" class="page-section">
+                    <div class="section-header">
+                        <h2>📊 Analysis Results</h2>
+                        <p class="section-sub">Detailed output from the latest analysis</p>
+                    </div>
+
+                    <div id="noResultsPlaceholder" class="card text-center py-12">
+                        <div style="font-size:3rem;margin-bottom:16px">📭</div>
+                        <h3 style="color:var(--text-muted)">No results yet</h3>
+                        <p class="text-muted mt-2">Upload and analyze documents above to see results here.</p>
+                        <button class="btn-primary mt-4" onclick="scrollToSection('upload-section')">📤 Go to Upload</button>
+                    </div>
+
+                    <div id="resultsContent" class="hidden">
+                        <!-- AI Insight Banner -->
+                        <div class="card gradient-bg mb-4">
+                            <h3>🤖 AI Recommendation</h3>
+                            <p id="aiInsightText" class="mt-2" style="line-height:1.7">—</p>
+                        </div>
+
+                        <!-- Metrics Grid -->
+                        <div class="metrics-grid mb-4">
+                            <div class="metric-card">
+                                <h4>Risk Level</h4>
+                                <div id="riskValue" class="metric-value">—</div>
+                            </div>
+                            <div class="metric-card">
+                                <h4>Volatility</h4>
+                                <div id="volatilityValue" class="metric-value">—</div>
+                            </div>
+                            <div class="metric-card">
+                                <h4>Time Delay</h4>
+                                <div id="delayValue" class="metric-value">—</div>
+                            </div>
+                            <div class="metric-card">
+                                <h4>Cost Impact</h4>
+                                <div id="costValue" class="metric-value text-danger">—</div>
+                            </div>
+                        </div>
+
+                        <!-- Change Tabs -->
+                        <div class="card">
+                            <div class="tabs mb-4">
+                                <div class="tab active" data-tab="added" onclick="switchTab(this)">✅ Added (<span id="addedCount">0</span>)</div>
+                                <div class="tab" data-tab="deleted" onclick="switchTab(this)">🗑 Deleted (<span id="deletedCount">0</span>)</div>
+                                <div class="tab" data-tab="modified" onclick="switchTab(this)">✏️ Modified (<span id="modifiedCount">0</span>)</div>
+                            </div>
+                            <div id="changesBox" class="changes-container"></div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button class="btn-outline" onclick="scrollToSection('reports-section')">📥 Download as PDF →</button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ══════════════════════════════════════
+                     SECTION 4: HISTORY
+                ══════════════════════════════════════ -->
+                <section id="history-section" class="page-section">
+                    <div class="section-header">
+                        <h2>🕒 Analysis History</h2>
+                        <p class="section-sub">All past analyses stored in the database</p>
+                    </div>
+
+                    <div class="card history-card">
+                        <div class="card-head mb-4">
+                            <h3>All Projects</h3>
+                            <button class="btn-outline btn-sm" onclick="fetchHistory()">🔄 Refresh</button>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Project Name</th>
+                                        <th>Date</th>
+                                        <th>Versions</th>
+                                        <th>Risk</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody">
+                                    <tr><td colspan="6" class="text-center text-muted py-4">Loading history...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ══════════════════════════════════════
+                     SECTION 5: REPORTS (DOWNLOAD)
+                ══════════════════════════════════════ -->
+                <section id="reports-section" class="page-section">
+                    <div class="section-header">
+                        <h2>📄 Download Reports</h2>
+                        <p class="section-sub">Generate and download PDF reports for any analysis</p>
+                    </div>
+
+                    <div class="card reports-card">
+                        <div class="card-head mb-4">
+                            <h3>Available Reports</h3>
+                            <button class="btn-outline btn-sm" onclick="fetchReports()">🔄 Refresh</button>
+                        </div>
+                        <div class="reports-list" id="reportsListContainer">
+                            <p class="text-center text-muted py-4">Loading reports...</p>
+                        </div>
+                    </div>
+                </section>
+
+            </div><!-- /.content-wrapper -->
+        </main>
+    </div><!-- /#app-container -->
+
+    <!-- Hidden PDF template element -->
+    <div id="pdf-template" class="hidden"></div>
+
+    <script src="app.js?v=5"></script>
+</body>
+</html>
